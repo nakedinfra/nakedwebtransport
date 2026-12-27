@@ -3,8 +3,9 @@
 ------------------------------------------------------------------------------
 with Ada.Text_IO;     use Ada.Text_IO;
 with Interfaces;      use Interfaces;
-with NakedWT_Wire;    use NakedWT_Wire;
-with NakedWT_Session; use NakedWT_Session;
+with NakedWT_Wire;     use NakedWT_Wire;
+with NakedWT_Session;  use NakedWT_Session;
+with NakedWT_Endpoint; use NakedWT_Endpoint;
 
 procedure Test_NakedWT is
    M_Acc   : constant access Session_Manager := new Session_Manager;
@@ -106,6 +107,59 @@ begin
    pragma Assert (Stats.Active_Sessions = 0 and then Stats.Allocated_Chunks = 0);
    pragma Assert (Stats.Reclaimed_Chunks = 1 and then Stats.Allocated_Bytes = 0);
    Put_Line ("[PASS] Isolated close, double-close reject, auto-reclaim to 0 bytes");
+
+   --  6. End-to-end Extended CONNECT -> RFC 9297 Datagram Echo -> CLOSE capsule
+   declare
+      Res      : Connect_Result;
+      Echo_Buf : WT_Buffer (1 .. Max_Datagram_Bytes + 32) := (others => 0);
+      Echo_Len : Natural := 0;
+      In_DG    : WT_Buffer (1 .. Max_Datagram_Bytes + 32) := (others => 0);
+      In_Len   : Natural := 0;
+   begin
+      --  CSWSH origin rejection (403)
+      Negotiate_Connect
+        (M_Acc.all,
+         (Session_Stream_ID => 8, Owner => 1,
+          Has_WT_Protocol => True, Peer_H3_Datagram => True,
+          Peer_Ext_Connect => True, Origin_Allowed => False),
+         Res);
+      pragma Assert (not Res.Accepted and then Res.Status_Code = 403);
+
+      --  Missing H3_DATAGRAM setting rejection (400)
+      Negotiate_Connect
+        (M_Acc.all,
+         (Session_Stream_ID => 8, Owner => 1,
+          Has_WT_Protocol => True, Peer_H3_Datagram => False,
+          Peer_Ext_Connect => True, Origin_Allowed => True),
+         Res);
+      pragma Assert (not Res.Accepted and then Res.Status_Code = 400);
+
+      --  Accepted Extended CONNECT (200 OK)
+      Negotiate_Connect
+        (M_Acc.all,
+         (Session_Stream_ID => 8, Owner => 1,
+          Has_WT_Protocol => True, Peer_H3_Datagram => True,
+          Peer_Ext_Connect => True, Origin_Allowed => True),
+         Res);
+      pragma Assert (Res.Accepted and then Res.Status_Code = 200);
+
+      --  Datagram echo preserves QID=2 and payload "hello"
+      Encode_Datagram (8, Payload, In_DG, In_Len, St);
+      pragma Assert (St = WT_OK);
+      Echo_Datagram (M_Acc.all, Res.Handle, In_DG, In_Len, Echo_Buf, Echo_Len, St);
+      pragma Assert (St = WT_OK and then Echo_Len = In_Len);
+      pragma Assert (Echo_Buf (1 .. Echo_Len) = In_DG (1 .. In_Len));
+
+      --  CLOSE_WEBTRANSPORT_SESSION capsule closes session & auto-reclaims chunk
+      Encode_Close_Capsule (Error_Code => 0, Reason => Reason,
+                            Out_Buf => In_DG, Out_Len => In_Len, Status => St);
+      pragma Assert (St = WT_OK);
+      Handle_Close_Capsule (M_Acc.all, Res.Handle, In_DG, In_Len, Closed, St);
+      pragma Assert (St = WT_OK and then Closed);
+      Stats := Get_Stats (M_Acc.all);
+      pragma Assert (Stats.Active_Sessions = 0 and then Stats.Allocated_Chunks = 0);
+      Put_Line ("[PASS] Extended CONNECT (403/400/200), Datagram Echo & CLOSE reclaim");
+   end;
 
    Put_Line ("ALL NAKEDWEBTRANSPORT TESTS PASSED");
 end Test_NakedWT;

@@ -1,0 +1,20 @@
+project NakedWT is
+
+   for Languages use ("Ada");
+
+   for Source_Dirs use
+     ("src",
+      "tests",
+      "vendor/nakedcore/src/core",
+      "vendor/nakedcore/src/memory");
+
+   for Object_Dir use "build/obj";
+   for Exec_Dir   use "build/bin";
+   for Main       use ("test_nakedwt.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwJ", "-O2", "-gnata");
+   end Compiler;
+
+end NakedWT;

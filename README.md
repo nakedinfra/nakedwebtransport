@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="NakedWebTransport logo" width="128" height="128" />
+</p>
+
 # NakedWebTransport (`nakedinfra/nakedwebtransport`)
 
 **Bare-metal, zero-OS, SPARK-safe WebTransport over HTTP/3** built on [NakedQUIC](https://github.com/nakedinfra/nakedquic) and [NakedCore](https://github.com/nakedinfra/nakedcore).

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="NakedWebTransport logo">
+  <defs>
+    <linearGradient id="bg_nakedwebtransport" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D1320"/>
+      <stop offset="100%" stop-color="#141C2E"/>
+    </linearGradient>
+    <linearGradient id="acc_nakedwebtransport" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F472B6"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+    <radialGradient id="glow_nakedwebtransport" cx="50%" cy="42%" r="52%">
+      <stop offset="0%" stop-color="#C084FC" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#C084FC" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg_nakedwebtransport)"/>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#glow_nakedwebtransport)"/>
+  <rect x="10" y="10" width="236" height="236" rx="50" fill="none" stroke="url(#acc_nakedwebtransport)" stroke-opacity="0.45" stroke-width="3"/>
+  <rect x="24" y="24" width="208" height="208" rx="38" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1.5"/>
+  <!-- Bidirectional WebTransport session ring & streams -->
+  <circle cx="128" cy="128" r="68" fill="none" stroke="url(#acc_nakedwebtransport)" stroke-width="7" stroke-dasharray="16 10" stroke-linecap="round"/>
+  <path d="M78 106 L176 106" fill="none" stroke="#F472B6" stroke-width="9" stroke-linecap="round"/>
+  <path d="M154 86 L178 106 L154 126" fill="none" stroke="#F472B6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M178 150 L80 150" fill="none" stroke="#FFFFFF" stroke-opacity="0.88" stroke-width="9" stroke-linecap="round"/>
+  <path d="M102 130 L78 150 L102 170" fill="none" stroke="#FFFFFF" stroke-opacity="0.88" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
